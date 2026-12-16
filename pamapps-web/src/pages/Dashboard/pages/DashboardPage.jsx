@@ -1,18 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-
-const NAV_MENU = [
-  { id: "dasbor", label: "Dasbor", section: "MENU NAVIGASI", icon: "▦" },
-  { id: "validasi-absensi", label: "Validasi Absensi", section: "MENU NAVIGASI", icon: "☑" },
-  { id: "jadwal-wawancara", label: "Jadwal Wawancara", section: "MENU NAVIGASI", icon: "▣" },
-  { id: "tanda-pengenal", label: "Tanda Pengenal", section: "MENU NAVIGASI", icon: "▤" },
-  { id: "registrasi", label: "Registrasi", section: "MENU REGISTRASI", icon: "♧", hasSubmenu: true },
-  { id: "registrasi-rekanan", label: "Registrasi Rekanan", section: "MENU REGISTRASI", icon: "♙" },
-  { id: "master-instansi", label: "Master Instansi / PT", section: "MENU REGISTRASI", icon: "▤" },
-  { id: "registrasi-kopkar", label: "Registrasi KOPKAR", section: "MENU REGISTRASI", icon: "▤" },
-  { id: "registrasi-pt-ish", label: "Registrasi PT ISH", section: "MENU REGISTRASI", icon: "▤" },
-  { id: "registrasi-pt-pil", label: "Registrasi PT PIL", section: "MENU REGISTRASI", icon: "▤" },
-  { id: "laporan-validasi", label: "Laporan Validasi", section: "MENU LAPORAN", icon: "▤" },
-];
+import { useEffect, useState } from "react";
+import SidebarPAM from "../../../components/SidebarPAM";
 
 const FILTER_TABS = [
   { id: "keseluruhan", label: "KESELURUHAN" },
@@ -21,66 +8,56 @@ const FILTER_TABS = [
   { id: "validasi-terbanyak", label: "VALIDASI TERBANYAK" },
 ];
 
-const CHART_DATA_BY_FILTER = {
-  keseluruhan: {
-    title: "Data Koreksi Kehadiran",
-    data: [
-      { label: "Januari", value: 65, color: "#ff1010" },
-      { label: "Februari", value: 48, color: "#123cff" },
-      { label: "Maret", value: 40, color: "#00dfe4" },
-      { label: "April", value: 75, color: "#00e51d" },
-      { label: "Mei", value: 44, color: "#f2f500" },
-      { label: "Juni", value: 38, color: "#00dfa0" },
-      { label: "Juli", value: 22, color: "#d000ed" },
-      { label: "Agustus", value: 0, color: "#ff7c42" },
-      { label: "September", value: 0, color: "#1687ff" },
-      { label: "Oktober", value: 0, color: "#f04b9b" },
-      { label: "November", value: 0, color: "#a3a22c" },
-      { label: "Desember", value: 0, color: "#00c5a6" },
-    ],
-  },
-  "divisi-bulan": {
-    title: "Rekap Validasi per Divisi (Bulan Berjalan)",
-    data: [
-      { label: "JT - Senjata", value: 54, color: "#4824d6" },
-      { label: "MI - Manufaktur", value: 62, color: "#4824d6" },
-      { label: "HC - SDM", value: 40, color: "#4824d6" },
-      { label: "MO - Pemeliharaan", value: 48, color: "#4824d6" },
-    ],
-  },
-  "divisi-tahun": {
-    title: "Rekap Validasi per Divisi Tahun",
-    data: [
-      { label: "JT - Senjata", value: 90, color: "#4824d6" },
-      { label: "MI - Manufaktur", value: 85, color: "#4824d6" },
-      { label: "RP - Rantai Pasok", value: 72, color: "#4824d6" },
-      { label: "MU - Munisi", value: 78, color: "#4824d6" },
-    ],
-  },
-  "validasi-terbanyak": {
-    title: "Top Validasi Kehadiran",
-    data: [
-      { label: "Divisi Manufaktur", value: 96, color: "#4824d6" },
-      { label: "Divisi Senjata", value: 88, color: "#4824d6" },
-      { label: "Divisi Munisi", value: 76, color: "#4824d6" },
-      { label: "Divisi Rantai Pasok", value: 65, color: "#4824d6" },
-    ],
-  },
+const CHART_TITLES = {
+  keseluruhan: "Data Koreksi Kehadiran",
+  "divisi-bulan": "Rekap Validasi per Divisi (Bulan Berjalan)",
+  "divisi-tahun": "Rekap Validasi per Divisi Tahun",
+  "validasi-terbanyak": "Top Validasi Kehadiran",
 };
 
-const REGISTRATION_DATA = [
-  { label: "2022", value: 500, color: "#aaa139" },
-  { label: "2023", value: 1050, color: "#d7cceb", stroke: "#78b4ff" },
-  { label: "2024", value: 1250, color: "#12bfae" },
-  { label: "2025", value: 1450, color: "#604522" },
-  { label: "2026", value: 650, color: "#c5dada", stroke: "#78b4ff" },
+const VALIDATION_COLORS = [
+  "#ff1010", "#123cff", "#00dfe4", "#00e51d", "#f2f500", "#00dfa0",
+  "#d000ed", "#ff7c42", "#1687ff", "#f04b9b", "#a3a22c", "#00c5a6",
 ];
+const REGISTRATION_COLORS = ["#aaa139", "#d7cceb", "#12bfae", "#604522", "#c5dada"];
 
-function formatClock(date) {
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  const ss = String(date.getSeconds()).padStart(2, "0");
-  return `${hh}.${mm}.${ss}`;
+function mapChartData(items, colors) {
+  if (!Array.isArray(items)) {
+    throw new Error("Format data grafik dari server tidak valid.");
+  }
+
+  return items.map((item, index) => {
+    const value = Number(item?.value);
+    if (!item || typeof item.label !== "string" || !Number.isFinite(value) || value < 0) {
+      throw new Error("Format data grafik dari server tidak valid.");
+    }
+
+    return {
+      label: item.label,
+      value,
+      color: colors[index % colors.length],
+    };
+  });
+}
+
+function getChartScale(data, baseMaxValue, baseStep) {
+  const maximum = Math.max(0, ...data.map((item) => item.value));
+  if (maximum <= baseMaxValue) {
+    return {
+      maxValue: baseMaxValue,
+      ticks: Array.from({ length: baseMaxValue / baseStep + 1 }, (_, index) => index * baseStep),
+    };
+  }
+
+  const magnitude = 10 ** Math.floor(Math.log10(maximum / 8));
+  const normalizedStep = maximum / 8 / magnitude;
+  const step = (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10) * magnitude;
+  const maxValue = Math.ceil(maximum / step) * step;
+
+  return {
+    maxValue,
+    ticks: Array.from({ length: Math.round(maxValue / step) + 1 }, (_, index) => index * step),
+  };
 }
 
 function PeopleIcon() {
@@ -94,7 +71,7 @@ function PeopleIcon() {
   );
 }
 
-function BarChart({ data, maxValue, ticks, label }) {
+function BarChart({ data, maxValue, ticks, label, compactLabels = false }) {
   const left = 44;
   const right = 792;
   const top = 10;
@@ -125,8 +102,12 @@ function BarChart({ data, maxValue, ticks, label }) {
         const barHeight = (Math.min(item.value, maxValue) / maxValue) * graphHeight;
         const x = left + index * slotWidth + (slotWidth - barWidth) / 2;
         const y = bottom - barHeight;
+        const categoryLabel = compactLabels && item.label.length > 7
+          ? `${item.label.slice(0, 6)}…`
+          : item.label;
         return (
           <g key={item.label}>
+            <title>{`${item.label}: ${item.value}`}</title>
             {item.value > 0 && (
               <rect
                 x={x}
@@ -144,8 +125,9 @@ function BarChart({ data, maxValue, ticks, label }) {
               y="145"
               textAnchor="middle"
               className="pam-chart-category-label"
+              style={compactLabels ? { fontSize: data.length > 12 ? "5px" : "6px" } : undefined}
             >
-              {item.label}
+              {categoryLabel}
             </text>
           </g>
         );
@@ -169,17 +151,15 @@ function StatCard({ label, value }) {
 }
 
 export default function DashboardPage({ user, onLogout }) {
-  const [activeMenu, setActiveMenu] = useState("dasbor");
   const [activeFilter, setActiveFilter] = useState("keseluruhan");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [now, setNow] = useState(() => new Date());
-  const [stats, setStats] = useState({
-    validasiHariIni: 0,
-    validasiBulanIni: 0,
-    validasiTahunIni: 371,
-    registrasiPkl: 0,
-    registrasiRekanan: 0,
-  });
+  const [stats, setStats] = useState(null);
+  const [validationChart, setValidationChart] = useState([]);
+  const [registrationChart, setRegistrationChart] = useState([]);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+  const yearLabel = now.getFullYear();
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -189,48 +169,69 @@ export default function DashboardPage({ user, onLogout }) {
   useEffect(() => {
     let ignore = false;
 
-    async function loadDashboardStats() {
+    async function loadDashboardData() {
+      setDashboardLoading(true);
+      setDashboardError("");
+      setValidationChart([]);
+      setRegistrationChart([]);
+
       try {
-        const response = await fetch("http://localhost:4000/api/dashboard/summary");
-        if (!response.ok) return;
-        const data = await response.json();
-        if (!ignore && data && typeof data === "object") {
-          setStats((previous) => ({
-            validasiHariIni: data.validasiHariIni ?? previous.validasiHariIni,
-            validasiBulanIni: data.validasiBulanIni ?? previous.validasiBulanIni,
-            validasiTahunIni: data.validasiTahunIni ?? previous.validasiTahunIni,
-            registrasiPkl: data.registrasiPkl ?? previous.registrasiPkl,
-            registrasiRekanan: data.registrasiRekanan ?? previous.registrasiRekanan,
-          }));
+        const params = new URLSearchParams({ filter: activeFilter, tahun: String(yearLabel) });
+        const response = await fetch(`http://localhost:4000/api/dashboard/summary?${params}`);
+        if (!response.ok) {
+          throw new Error(`Gagal memuat data dasbor (HTTP ${response.status}).`);
         }
-      } catch {
-        // Dashboard tetap dapat dibuka saat endpoint ringkasan belum tersedia.
+
+        const data = await response.json();
+        if (!data || typeof data !== "object" || !data.charts) {
+          throw new Error("Format data dasbor dari server tidak valid.");
+        }
+
+        const statsData = {
+          validasiHariIni: Number(data.validasiHariIni),
+          validasiBulanIni: Number(data.validasiBulanIni),
+          validasiTahunIni: Number(data.validasiTahunIni),
+          registrasiPkl: Number(data.registrasiPkl),
+          registrasiRekanan: Number(data.registrasiRekanan),
+        };
+        if (Object.values(statsData).some((value) => !Number.isFinite(value) || value < 0)) {
+          throw new Error("Format ringkasan dasbor dari server tidak valid.");
+        }
+
+        const validationData = mapChartData(data.charts.validasi, VALIDATION_COLORS);
+        const registrationData = mapChartData(data.charts.registrasiPkl, REGISTRATION_COLORS);
+
+        if (!ignore) {
+          setStats(statsData);
+          setValidationChart(validationData);
+          setRegistrationChart(registrationData);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setDashboardError(error instanceof Error ? error.message : "Gagal memuat data dasbor.");
+        }
+      } finally {
+        if (!ignore) setDashboardLoading(false);
       }
     }
 
-    loadDashboardStats();
+    loadDashboardData();
     return () => {
       ignore = true;
     };
-  }, []);
-
-  const groupedSections = useMemo(() => {
-    const order = ["MENU NAVIGASI", "MENU REGISTRASI", "MENU LAPORAN"];
-    return order.map((sectionName) => ({
-      sectionName,
-      items: NAV_MENU.filter((item) => item.section === sectionName),
-    }));
-  }, []);
+  }, [activeFilter, yearLabel]);
 
   const displayName = user?.nama || user?.username || "Staf Pampers & Dok";
-  const yearLabel = now.getFullYear();
   const monthLabel = now
     .toLocaleDateString("id-ID", { month: "long", year: "numeric" })
     .toUpperCase();
-  const activeChart = CHART_DATA_BY_FILTER[activeFilter] || CHART_DATA_BY_FILTER.keseluruhan;
+  const activeChartTitle = CHART_TITLES[activeFilter] || CHART_TITLES.keseluruhan;
   const chartData = activeFilter === "keseluruhan"
-    ? activeChart.data
-    : activeChart.data.map((item) => ({ ...item, color: "#4923d2" }));
+    ? validationChart
+    : validationChart.map((item) => ({ ...item, color: "#4923d2" }));
+  const validationScale = getChartScale(chartData, 80, 10);
+  const registrationScale = getChartScale(registrationChart, 1600, 200);
+  const statValue = (value) => (dashboardLoading ? "…" : value ?? "—");
 
   return (
     <>
@@ -244,161 +245,6 @@ export default function DashboardPage({ user, onLogout }) {
           background: #f5f7fb;
           color: #23334d;
           font-family: "Google Sans Flex", Arial, Helvetica, sans-serif;
-        }
-        .pam-sidebar {
-          width: clamp(136px, 15.2vw, 220px);
-          height: 100vh;
-          height: 100dvh;
-          min-height: 0;
-          flex: 0 0 clamp(136px, 15.2vw, 220px);
-          padding: 9px 7px 7px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          overflow-x: hidden;
-          overflow-y: auto;
-          overscroll-behavior: contain;
-          background-color: #f7f8fa;
-          background-image: url("/assets/images/background/auth.jpg");
-          background-position: center top;
-          background-repeat: repeat-y;
-          background-size: 280px auto;
-          border-right: 1px solid #e8ebf0;
-          transition: transform 0.2s ease;
-        }
-        .pam-sidebar > div,
-        .pam-logout-btn {
-          flex-shrink: 0;
-        }
-        .pam-sidebar.collapsed {
-          display: none;
-        }
-        .pam-brand {
-          min-height: 101px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 3px 4px 5px;
-        }
-        .pam-brand-logo {
-          display: block;
-          width: min(100%, 132px);
-          height: 75px;
-          object-fit: contain;
-        }
-        .pam-brand-caption {
-          margin-top: 3px;
-          color: #10152b;
-          font-size: 10px;
-          font-weight: 700;
-          line-height: 1;
-        }
-        .pam-clock-box {
-          position: relative;
-          height: 45px;
-          margin: 4px -1px 5px;
-          padding: 0 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          border-radius: 12px;
-          background: rgba(224, 222, 230, 0.9);
-          color: #262333;
-          font-family: "Courier New", monospace;
-          font-size: 15px;
-          font-weight: 700;
-          letter-spacing: 0.2px;
-        }
-        .pam-clock-icon {
-          position: absolute;
-          left: 12px;
-          width: 27px;
-          height: 27px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 5px;
-          background: #4723d0;
-          color: #fff;
-          font-family: Arial, sans-serif;
-          font-size: 17px;
-          line-height: 1;
-        }
-        .pam-section-title {
-          margin: 7px 8px 4px 12px;
-          color: #60677a;
-          font-size: 8px;
-          font-weight: 400;
-          line-height: 1.3;
-          text-transform: uppercase;
-        }
-        .pam-nav-btn {
-          width: calc(100% - 7px);
-          min-height: 22px;
-          margin: 0 0 2px 7px;
-          padding: 4px 7px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 4px;
-          border: 0;
-          border-radius: 999px;
-          background: transparent;
-          color: #33415b;
-          cursor: pointer;
-          font: inherit;
-          font-size: 9px;
-          line-height: 1.2;
-          text-align: left;
-          transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        .pam-nav-label {
-          min-width: 0;
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          white-space: nowrap;
-        }
-        .pam-nav-icon {
-          width: 11px;
-          flex: 0 0 11px;
-          color: #566079;
-          font-size: 9px;
-          text-align: center;
-        }
-        .pam-nav-btn:hover {
-          background: rgba(255, 255, 255, 0.76);
-        }
-        .pam-nav-btn.active {
-          background: #4520ce;
-          color: #fff;
-          font-weight: 700;
-        }
-        .pam-nav-btn.active .pam-nav-icon {
-          color: #fff;
-        }
-        .pam-logout-btn {
-          width: calc(100% - 7px);
-          min-height: 24px;
-          margin-left: 7px;
-          padding: 4px 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          border: 0;
-          border-radius: 999px;
-          background: #ff603e;
-          color: #fff;
-          cursor: pointer;
-          font: inherit;
-          font-size: 9px;
-          font-weight: 700;
-        }
-        .pam-logout-btn:hover {
-          background: #ee4d2d;
         }
         .pam-main-col {
           height: 100vh;
@@ -558,6 +404,15 @@ export default function DashboardPage({ user, onLogout }) {
           font-weight: 700;
           line-height: 1.4;
         }
+        .pam-dashboard-message {
+          margin: 0 0 10px;
+          color: #68758a;
+          font-size: 9px;
+          text-align: center;
+        }
+        .pam-dashboard-message--error {
+          color: #b42318;
+        }
         .pam-chart-box {
           margin-bottom: 13px;
           padding: 10px 12px 8px;
@@ -589,9 +444,7 @@ export default function DashboardPage({ user, onLogout }) {
           background: #4924d3;
         }
         .pam-filter-btn:focus-visible,
-        .pam-nav-btn:focus-visible,
-        .pam-menu-toggle:focus-visible,
-        .pam-logout-btn:focus-visible {
+        .pam-menu-toggle:focus-visible {
           outline: 2px solid #8972e8;
           outline-offset: 2px;
         }
@@ -632,21 +485,6 @@ export default function DashboardPage({ user, onLogout }) {
           font-size: 8px;
         }
         @media (max-width: 760px) {
-          .pam-sidebar {
-            position: fixed;
-            z-index: 5;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 210px;
-            min-height: 100vh;
-            flex-basis: 210px;
-            box-shadow: 4px 0 18px rgba(25, 36, 57, 0.12);
-          }
-          .pam-sidebar.collapsed {
-            display: flex;
-            transform: translateX(-105%);
-          }
           .pam-topbar {
             padding-left: 9px;
           }
@@ -692,51 +530,7 @@ export default function DashboardPage({ user, onLogout }) {
       `}</style>
 
       <div className="pam-dash-shell">
-        <aside className={`pam-sidebar ${sidebarOpen ? "" : "collapsed"}`}>
-          <div>
-            <div className="pam-brand">
-              <img
-                className="pam-brand-logo"
-                src="/assets/images/logo_pindad_new.png"
-                alt="Pindad"
-              />
-              <div className="pam-brand-caption">Aplikasi PAM</div>
-            </div>
-
-            <div className="pam-clock-box">
-              <span className="pam-clock-icon" aria-hidden="true">◷</span>
-              <span>{formatClock(now)}</span>
-            </div>
-
-            {groupedSections.map((group) => (
-              <div key={group.sectionName}>
-                <div className="pam-section-title">{group.sectionName}</div>
-                {group.items.map((item) => {
-                  const isActive = activeMenu === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveMenu(item.id)}
-                      className={`pam-nav-btn ${isActive ? "active" : ""}`}
-                    >
-                      <span className="pam-nav-label">
-                        <span className="pam-nav-icon" aria-hidden="true">{item.icon}</span>
-                        <span>{item.label}</span>
-                      </span>
-                      {item.hasSubmenu && <span aria-hidden="true">⌄</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-
-          <button type="button" onClick={onLogout} className="pam-logout-btn">
-            <span aria-hidden="true">⇥</span>
-            <span>Keluar</span>
-          </button>
-        </aside>
+        <SidebarPAM onLogout={onLogout} isOpen={sidebarOpen} />
 
         <div className="pam-main-col">
           <header className="pam-topbar">
@@ -758,18 +552,23 @@ export default function DashboardPage({ user, onLogout }) {
           <main className="pam-content">
             <h1 className="pam-page-title">Dasbor</h1>
             <p className="pam-page-greeting">Selamat Datang {displayName}</p>
+            {dashboardError && (
+              <p className="pam-dashboard-message pam-dashboard-message--error" role="alert">
+                {dashboardError}
+              </p>
+            )}
 
             <h2 className="pam-section-heading">VALIDASI</h2>
             <div className="pam-grid-3">
-              <StatCard label="VALIDASI HARI INI" value={stats.validasiHariIni} />
-              <StatCard label={`BERLAKU BULAN ${monthLabel}`} value={stats.validasiBulanIni} />
-              <StatCard label={`BERLAKU TAHUN ${yearLabel}`} value={stats.validasiTahunIni} />
+              <StatCard label="VALIDASI HARI INI" value={statValue(stats?.validasiHariIni)} />
+              <StatCard label={`BERLAKU BULAN ${monthLabel}`} value={statValue(stats?.validasiBulanIni)} />
+              <StatCard label={`BERLAKU TAHUN ${yearLabel}`} value={statValue(stats?.validasiTahunIni)} />
             </div>
 
             <h2 className="pam-section-heading">REGISTRASI HARI INI</h2>
             <div className="pam-grid-2">
-              <StatCard label="REGISTRASI PKL" value={stats.registrasiPkl} />
-              <StatCard label="REGISTRASI REKANAN" value={stats.registrasiRekanan} />
+              <StatCard label="REGISTRASI PKL" value={statValue(stats?.registrasiPkl)} />
+              <StatCard label="REGISTRASI REKANAN" value={statValue(stats?.registrasiRekanan)} />
             </div>
 
             <section aria-labelledby="attendance-chart-heading">
@@ -791,18 +590,25 @@ export default function DashboardPage({ user, onLogout }) {
                   ))}
                 </div>
                 <div className="pam-chart-title">
-                  {activeChart.title} Tahun {yearLabel}
+                  {activeChartTitle} Tahun {yearLabel}
                 </div>
                 <div className="pam-chart-legend">
                   <span className="pam-chart-legend-swatch" />
                   <span>Jumlah Hadir</span>
                 </div>
-                <BarChart
-                  data={chartData}
-                  maxValue={80}
-                  ticks={[0, 10, 20, 30, 40, 50, 60, 70, 80]}
-                  label="Grafik jumlah validasi absensi"
-                />
+                {dashboardLoading ? (
+                  <p className="pam-dashboard-message" role="status">Memuat grafik validasi...</p>
+                ) : chartData.length === 0 ? (
+                  <p className="pam-dashboard-message">Belum ada data validasi untuk filter ini.</p>
+                ) : (
+                  <BarChart
+                    data={chartData}
+                    maxValue={validationScale.maxValue}
+                    ticks={validationScale.ticks}
+                    label="Grafik jumlah validasi absensi"
+                    compactLabels={activeFilter !== "keseluruhan"}
+                  />
+                )}
               </div>
             </section>
 
@@ -815,12 +621,18 @@ export default function DashboardPage({ user, onLogout }) {
                   <span className="pam-chart-legend-swatch pam-registration-legend" />
                   <span>Jumlah Registrasi</span>
                 </div>
-                <BarChart
-                  data={REGISTRATION_DATA}
-                  maxValue={1600}
-                  ticks={[0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]}
-                  label="Grafik jumlah registrasi prakerin per tahun"
-                />
+                {dashboardLoading ? (
+                  <p className="pam-dashboard-message" role="status">Memuat grafik registrasi...</p>
+                ) : registrationChart.length === 0 ? (
+                  <p className="pam-dashboard-message">Belum ada data registrasi prakerin.</p>
+                ) : (
+                  <BarChart
+                    data={registrationChart}
+                    maxValue={registrationScale.maxValue}
+                    ticks={registrationScale.ticks}
+                    label="Grafik jumlah registrasi prakerin per tahun"
+                  />
+                )}
               </div>
             </section>
           </main>
