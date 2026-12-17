@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import SidebarPAM from "../../../components/SidebarPAM";
+import AttendanceValidationPage from "./AttendanceValidationPage";
 
 const FILTER_TABS = [
   { id: "keseluruhan", label: "KESELURUHAN" },
@@ -152,6 +153,7 @@ function StatCard({ label, value }) {
 
 export default function DashboardPage({ user, onLogout }) {
   const [activeFilter, setActiveFilter] = useState("keseluruhan");
+  const [activePage, setActivePage] = useState("dasbor");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [stats, setStats] = useState(null);
@@ -530,7 +532,12 @@ export default function DashboardPage({ user, onLogout }) {
       `}</style>
 
       <div className="pam-dash-shell">
-        <SidebarPAM onLogout={onLogout} isOpen={sidebarOpen} />
+        <SidebarPAM
+          onLogout={onLogout}
+          isOpen={sidebarOpen}
+          onNavigate={setActivePage}
+          currentPage={activePage}
+        />
 
         <div className="pam-main-col">
           <header className="pam-topbar">
@@ -542,14 +549,25 @@ export default function DashboardPage({ user, onLogout }) {
             >
               ☰
             </button>
-            <div className="pam-user-pill" title={`Halo, ${displayName}`}>
-              <span className="pam-user-avatar" aria-hidden="true">♙</span>
-              <span className="pam-user-name">Halo, {displayName}</span>
+            <div
+              className="pam-user-pill"
+              title={activePage === "validasi-absensi" ? "Hail, Qisthi Iskandar H" : `Halo, ${displayName}`}
+            >
+              <span className="pam-user-avatar" aria-hidden="true">
+                {activePage === "validasi-absensi" ? "QH" : "♙"}
+              </span>
+              <span className="pam-user-name">
+                {activePage === "validasi-absensi" ? "Hail, Qisthi Iskandar H" : `Halo, ${displayName}`}
+              </span>
               <span className="pam-user-chevron" aria-hidden="true">⌄</span>
             </div>
           </header>
 
           <main className="pam-content">
+            {activePage === "validasi-absensi" ? (
+              <AttendanceValidationPage onNavigate={setActivePage} />
+            ) : (
+              <>
             <h1 className="pam-page-title">Dasbor</h1>
             <p className="pam-page-greeting">Selamat Datang {displayName}</p>
             {dashboardError && (
@@ -635,6 +653,8 @@ export default function DashboardPage({ user, onLogout }) {
                 )}
               </div>
             </section>
+              </>
+            )}
           </main>
         </div>
       </div>

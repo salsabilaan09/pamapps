@@ -16,12 +16,17 @@ import {
 } from "lucide-react";
 import "./SidebarPAM.css";
 
-export default function SidebarPAM({ onLogout, isOpen = true }) {
-  const [activeMenu, setActiveMenu] = useState("dasbor");
+export default function SidebarPAM({ onLogout, isOpen = true, onNavigate, currentPage }) {
+  const [selectedMenu, setSelectedMenu] = useState("dasbor");
+  const activeMenu = currentPage || selectedMenu;
   const [isRegistrasiOpen, setIsRegistrasiOpen] = useState(true);
   const [timeString, setTimeString] = useState("");
   const [timePeriod, setTimePeriod] = useState("");
 
+  function selectMenu(menu) {
+    setSelectedMenu(menu);
+    onNavigate?.(menu);
+  }
   // Update jam real-time WIB
   useEffect(() => {
     const updateClock = () => {
@@ -52,8 +57,16 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
     };
 
     updateClock();
-    const timer = setInterval(updateClock, 1000);
-    return () => clearInterval(timer);
+    const timer = window.setInterval(updateClock, 1000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") updateClock();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   const registrasiSubmenus = [
@@ -115,7 +128,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
             <nav className="sidebar-pam__nav">
               <button
                 type="button"
-                onClick={() => setActiveMenu("dasbor")}
+                onClick={() => selectMenu("dasbor")}
                 className={`sidebar-pam__button ${
                   activeMenu === "dasbor" ? "sidebar-pam__button--active" : ""
                 }`}
@@ -126,7 +139,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
 
               <button
                 type="button"
-                onClick={() => setActiveMenu("validasi-absensi")}
+                onClick={() => selectMenu("validasi-absensi")}
                 className={`sidebar-pam__button ${
                   activeMenu === "validasi-absensi" ? "sidebar-pam__button--active" : ""
                 }`}
@@ -137,7 +150,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
 
               <button
                 type="button"
-                onClick={() => setActiveMenu("jadwal-wawancara")}
+                onClick={() => selectMenu("jadwal-wawancara")}
                 className={`sidebar-pam__button ${
                   activeMenu === "jadwal-wawancara" ? "sidebar-pam__button--active" : ""
                 }`}
@@ -148,7 +161,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
 
               <button
                 type="button"
-                onClick={() => setActiveMenu("tanda-pengenal")}
+                onClick={() => selectMenu("tanda-pengenal")}
                 className={`sidebar-pam__button ${
                   activeMenu === "tanda-pengenal" ? "sidebar-pam__button--active" : ""
                 }`}
@@ -190,7 +203,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
                     <button
                       type="button"
                       key={item.id}
-                      onClick={() => setActiveMenu(item.id)}
+                      onClick={() => selectMenu(item.id)}
                       className={`sidebar-pam__submenu-button ${
                         isSubActive ? "sidebar-pam__submenu-button--active" : ""
                       }`}
@@ -209,7 +222,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
             <p className="sidebar-pam__section-title">MENU LAPORAN</p>
             <button
               type="button"
-              onClick={() => setActiveMenu("unduh-laporan")}
+              onClick={() => selectMenu("unduh-laporan")}
               className={`sidebar-pam__button ${
                 activeMenu === "unduh-laporan" ? "sidebar-pam__button--active" : ""
               }`}
@@ -224,7 +237,7 @@ export default function SidebarPAM({ onLogout, isOpen = true }) {
             <p className="sidebar-pam__section-title">KASIR PERS</p>
             <button
               type="button"
-              onClick={() => setActiveMenu("buku-tunai")}
+              onClick={() => selectMenu("buku-tunai")}
               className={`sidebar-pam__button ${
                 activeMenu === "buku-tunai" ? "sidebar-pam__button--active" : ""
               }`}
