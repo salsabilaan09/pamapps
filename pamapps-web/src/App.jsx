@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./index.css";
-import LoginPage from "./LoginPage";
-import DashboardPage from "./DashboardPage";
+import LoginPage from "./pages/Auth/pages/LoginPage";
+import DashboardPage from "./pages/Dashboard/pages/DashboardPage";
 
 function App() {
   const [user, setUser] = useState(() => {

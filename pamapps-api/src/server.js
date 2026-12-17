@@ -3,6 +3,7 @@ const cors = require("cors");
 const pool = require("./db");
 const divisiRoutes = require("./routes/divisi");
 const authRoutes = require("./routes/auth");
+const dashboardRoutes = require("./routes/dashboard");
 require("dotenv").config();
 
 const app = express();
@@ -24,6 +25,7 @@ app.get("/api/health", async (req, res) => {
 // Daftarkan routes
 app.use("/api/divisi", divisiRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.listen(PORT, () => {
   console.log(`Backend berjalan di http://localhost:${PORT}`);

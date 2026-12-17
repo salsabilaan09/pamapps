@@ -1,0 +1,344 @@
+.sidebar-pam {
+  position: relative;
+  width: 270px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  flex: 0 0 270px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid rgba(209, 213, 219, 0.8);
+  background-color: #f5f6fa;
+  background-image: url("/assets/images/background/auth.jpg");
+  background-position: center;
+  background-size: 260px auto;
+  color: #2b303a;
+  font-family: Arial, Helvetica, sans-serif;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-pam--closed {
+  display: none;
+}
+
+.sidebar-pam__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.sidebar-pam__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-pam__brand {
+  min-height: 132px;
+  padding: 14px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-pam__logo {
+  display: block;
+  width: 112px;
+  height: 70px;
+  margin-bottom: 4px;
+  object-fit: contain;
+}
+
+.sidebar-pam__title {
+  color: #0a1172;
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.sidebar-pam__subtitle {
+  margin-top: 4px;
+  color: #171717;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.sidebar-pam__clock-widget {
+  margin: 0 12px 14px;
+}
+
+.sidebar-pam__clock {
+  min-height: 68px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 18px;
+  background: rgba(230, 231, 238, 0.92);
+  box-shadow: inset 0 1px 3px rgba(31, 41, 55, 0.06);
+  backdrop-filter: blur(4px);
+}
+
+.sidebar-pam__clock-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b5bdb, #361999);
+  color: #fff;
+}
+
+.sidebar-pam__clock-icon svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.2;
+}
+
+.sidebar-pam__clock-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-pam__time-period {
+  color: #4c6ef5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-pam__time {
+  color: #2b303a;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sidebar-pam__menu-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.sidebar-pam__section {
+  margin-bottom: 16px;
+}
+
+.sidebar-pam__section-title {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  color: #858b99;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-pam__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-pam__button,
+.sidebar-pam__submenu-button {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #4e6ec1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-pam__button svg,
+.sidebar-pam__submenu-button svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  color: currentColor;
+  stroke-width: 1.9;
+}
+
+.sidebar-pam__button:hover,
+.sidebar-pam__submenu-button:hover {
+  background: rgba(238, 242, 255, 0.8);
+}
+
+.sidebar-pam__button--active {
+  background: linear-gradient(90deg, #3b5bdb, #43189e);
+  box-shadow: 0 5px 12px rgba(54, 25, 153, 0.16);
+  color: #fff;
+}
+
+.sidebar-pam__button--active:hover {
+  background: linear-gradient(90deg, #3b5bdb, #43189e);
+  color: #fff;
+}
+
+.sidebar-pam__registration-toggle {
+  justify-content: space-between;
+}
+
+.sidebar-pam__button-label {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-pam__chevron {
+  width: 16px !important;
+  height: 16px !important;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-pam__chevron--closed {
+  transform: rotate(-90deg);
+}
+
+.sidebar-pam__submenu-list {
+  max-height: 245px;
+  margin-top: 6px;
+  overflow-y: auto;
+  padding: 0 2px 0 8px;
+}
+
+.sidebar-pam__submenu-button {
+  min-height: 35px;
+  padding: 7px 10px;
+  gap: 10px;
+  border-radius: 9px;
+  color: #5c606b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sidebar-pam__submenu-button--active {
+  background: rgba(224, 231, 255, 0.9);
+  color: #3b5bdb;
+}
+
+.sidebar-pam__submenu-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-pam__footer {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid rgba(209, 213, 219, 0.72);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.sidebar-pam__logout,
+.sidebar-pam__settings {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.sidebar-pam__logout {
+  flex: 1;
+  gap: 9px;
+  padding: 9px 12px;
+  background: #ff6347;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sidebar-pam__logout:hover {
+  background: #f25438;
+}
+
+.sidebar-pam__settings {
+  width: 42px;
+  background: transparent;
+  color: #4e6ec1;
+}
+
+.sidebar-pam__settings:hover {
+  background: rgba(238, 242, 255, 0.8);
+}
+
+.sidebar-pam__logout svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sidebar-pam__settings svg {
+  width: 21px;
+  height: 21px;
+}
+
+.sidebar-pam__button:focus-visible,
+.sidebar-pam__submenu-button:focus-visible,
+.sidebar-pam__logout:focus-visible,
+.sidebar-pam__settings:focus-visible {
+  outline: 2px solid #3b5bdb;
+  outline-offset: 2px;
+}
+
+.sidebar-pam__menu-scroll::-webkit-scrollbar,
+.sidebar-pam__submenu-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-pam__menu-scroll::-webkit-scrollbar-thumb,
+.sidebar-pam__submenu-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(113, 113, 122, 0.5);
+}
+
+@media (max-width: 760px) {
+  .sidebar-pam {
+    position: fixed;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    box-shadow: 4px 0 18px rgba(25, 36, 57, 0.12);
+  }
+
+  .sidebar-pam--closed {
+    display: flex;
+    transform: translateX(-105%);
+  }
+}
